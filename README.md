@@ -1,4 +1,4 @@
-# oil-cover
+# tta-cover
 
 为小红书「AI 工具实操」内容生成稳定、清楚、干净、精致的视频封面的 Claude / Codex Skill。
 

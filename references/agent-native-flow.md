@@ -1,10 +1,10 @@
-# oil-cover · Agent 自主执行模式（SOP）
+# tta-cover · Agent 自主执行模式（SOP）
 
-这是 oil-cover 的**第二种执行轨道**。和默认的脚本模式不同，本模式**不用 `generate_oil_cover.py` 做选帧、分析或生图，也不需要外部 Gemini 和 ZenMux key**：由执行的 Agent 用自身多模态视觉直接选帧和分析，用自身的图像生成工具生成无人物底图；用户配置启用头像时，再调用项目脚本的本地头像合成入口。
+这是 tta-cover 的**第二种执行轨道**。和默认的脚本模式不同，本模式**不用 `generate_oil_cover.py` 做选帧、分析或生图，也不需要外部 Gemini 和 ZenMux key**：由执行的 Agent 用自身多模态视觉直接选帧和分析，用自身的图像生成工具生成无人物底图；用户配置启用头像时，再调用项目脚本的本地头像合成入口。
 
 ## 何时走这一轨
 
-- 用户明确说「自主模式 / 你自己执行 / 别用脚本 / 让 Codex 跑 oil-cover」之类。
+- 用户明确说「自主模式 / 你自己执行 / 别用脚本 / 让 Codex 跑 tta-cover」之类。
 - 或当前环境没有脚本依赖（Python / ffmpeg / ZenMux key）但有可用的图像生成工具。
 
 否则默认仍走脚本模式（见 `SKILL.md`）。
@@ -86,7 +86,7 @@ mkdir -p "$RUN_DIR/frames"
 
 ### 6. 生成无人物底图（调 Agent 自带 image gen 工具，图生图）
 
-**这是 generate（带参考图），不是 edit** —— oil-cover 要把真实截图提炼重组成干净封面，不保留原图原样，所以截图和 Logo 都作为**参考图**喂入，而非编辑目标。
+**这是 generate（带参考图），不是 edit** —— tta-cover 要把真实截图提炼重组成干净封面，不保留原图原样，所以截图和 Logo 都作为**参考图**喂入，而非编辑目标。
 
 在 Codex 环境，默认用 `.system/imagegen` 的**内置 `image_gen` 工具**：
 
