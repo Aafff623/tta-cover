@@ -9,7 +9,7 @@ __pycache__/
 *.pyo
 
 # Cover-gen intermediate artifacts (if produced inside the repo)
-*.oil-cover/
+*.tta-cover/
 
 # OS
 .DS_Store

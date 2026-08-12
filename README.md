@@ -26,13 +26,13 @@
 
 | | 脚本模式（默认） | Agent 自主执行 |
 | --- | --- | --- |
-| 怎么跑 | 跑 `scripts/generate_oil_cover.py` | 执行的 Agent 自己读 SOP 端到端完成 |
+| 怎么跑 | 跑 `scripts/generate_tta_cover.py` | 执行的 Agent 自己读 SOP 端到端完成 |
 | 选帧 / 分析 | ZenMux 上的 Gemini | Agent 自身多模态视觉 |
 | 生图 | ZenMux `gpt-image-2` | Agent 自带图像生成工具（图生图） |
 | 依赖 | Python + ffmpeg + ZenMux key | 仅需带生图工具的 Agent（如 Codex 内置 `image_gen`） |
 | 适合 | 高保真、可复现 | 零外部依赖、零 key |
 
-模式偏好记在 `~/.oil-cover/config.json`，设一次以后不再问。自主模式完整流程见 [`references/agent-native-flow.md`](references/agent-native-flow.md)。
+模式偏好记在 `~/.tta-cover/config.json`，设一次以后不再问。自主模式完整流程见 [`references/agent-native-flow.md`](references/agent-native-flow.md)。
 
 ## 安装
 
@@ -40,18 +40,18 @@
 
 ```bash
 # Claude Code
-git clone https://github.com/threetwoa/tta-cover.git ~/.claude/skills/oil-cover
+git clone https://github.com/threetwoa/tta-cover.git ~/.claude/skills/tta-cover
 
 # 或 Codex
-git clone https://github.com/threetwoa/tta-cover.git ~/.codex/skills/oil-cover
+git clone https://github.com/threetwoa/tta-cover.git ~/.codex/skills/tta-cover
 ```
 
-脚本按 `OIL_COVER_SKILL_DIR` → `~/.claude/skills/oil-cover` → `~/.codex/skills/oil-cover` 的顺序自动定位规则文件和 Logo 资产，装到上面任一位置即开箱可用，无需配置环境变量。
+脚本按 `TTA_COVER_SKILL_DIR` → `~/.claude/skills/tta-cover` → `~/.codex/skills/tta-cover` 的顺序自动定位规则文件和 Logo 资产，装到上面任一位置即开箱可用，无需配置环境变量。
 
 ## 用法（脚本模式）
 
 ```bash
-python3 ~/.claude/skills/oil-cover/scripts/generate_oil_cover.py \
+python3 ~/.claude/skills/tta-cover/scripts/generate_tta_cover.py \
   --video "<视频路径>" \
   --title "<标题或主题>" \
   --topic "<补充背景>"
@@ -60,7 +60,7 @@ python3 ~/.claude/skills/oil-cover/scripts/generate_oil_cover.py \
 截图 / 关键帧输入：
 
 ```bash
-python3 ~/.claude/skills/oil-cover/scripts/generate_oil_cover.py \
+python3 ~/.claude/skills/tta-cover/scripts/generate_tta_cover.py \
   --image "<截图路径>" \
   --logo "<可选 Logo 路径>" \
   --title "<标题>"
@@ -90,7 +90,7 @@ python3 ~/.claude/skills/oil-cover/scripts/generate_oil_cover.py \
 
 ```
 SKILL.md                        技能主说明（两种模式 + 参数）
-scripts/generate_oil_cover.py   脚本模式实现
+scripts/generate_tta_cover.py   脚本模式实现
 references/
   cover-rules.md                完整视觉规范
   agent-native-flow.md          Agent 自主执行 SOP
@@ -106,3 +106,10 @@ assets/product-logos/           内置 AI 产品 Logo
 ## License
 
 [MIT](LICENSE) © 2026 threetwoa
+
+## 从 oil-* 迁移
+
+1. 删除旧安装：`rm -rf ~/.codex/skills/oil-* ~/.claude/skills/oil-*`
+2. 删除旧配置：`rm -rf ~/.oil-cover ~/.config/oil-motion`（按需备份 API key）
+3. 重新安装：`git clone https://github.com/threetwoa/tta-cover.git ...`
+4. 重新写入 API key 到新配置路径（`~/.config/tta-cover/`、`~/.config/tta-motion/`）

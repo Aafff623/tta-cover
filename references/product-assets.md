@@ -28,7 +28,7 @@
 - 生成前说明用了哪些参考图，生成后把使用的 Logo 文件名记录在提示词说明里。
 - 如果主产品明确有 Logo，但本清单没有对应 PNG，先寻找官方品牌页、产品官网、GitHub 仓库、可信图标库或已安装 App 包内图标；优先使用透明背景 PNG。只有找到的来源可信、图形清晰、没有水印，才补进资产目录。
 - 如果来源只提供 SVG、ICNS 或 favicon，可以转换成 640x640 RGBA PNG，并保留来源说明；不要把低清截图、搜索结果缩略图或非官方改版图标当成长期资产。
-- 新增高频产品后，同步更新本文件、配置的 `generate_oil_cover.py` 自动匹配表；设置了 `product_asset_mirror` 时再更新镜像目录里的说明文件。
+- 新增高频产品后，同步更新本文件、配置的 `generate_tta_cover.py` 自动匹配表；设置了 `product_asset_mirror` 时再更新镜像目录里的说明文件。
 
 ## 来源
 
@@ -38,7 +38,6 @@
 - Lobe Icons：`https://lobehub.com/icons`
 - Lobe Icons GitHub：`https://github.com/lobehub/lobe-icons`
 - Ego Lite app icon：`/Applications/ego lite.app/Contents/Resources/app.icns`
-- Selector favicon：`https://oil-oil.github.io/selector/assets/favicon.svg`
 - LongCat 2.0 官方 Hugging Face 仓库：`https://huggingface.co/meituan-longcat/LongCat-2.0/blob/main/figures/longcat_logo.svg`
 - Kimi 官网 favicon：`https://www.kimi.com/favicon.ico`；长期资产使用同图形的 Lobe Icons 640×640 透明 PNG / SVG
 - Simple Icons CDN：`https://cdn.simpleicons.org/`

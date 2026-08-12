@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate oil-cover Xiaohongshu and Bilibili covers with Zenmux.
+Generate tta-cover Xiaohongshu and Bilibili covers with Zenmux.
 
-The script reads the oil-cover reference rules, asks Gemini to select/plan a
+The script reads the tta-cover reference rules, asks Gemini to select/plan a
 cover, then calls gpt-image-2 to generate the final cover images.
 """
 
@@ -28,20 +28,20 @@ from typing import Any
 
 
 def _resolve_skill_dir() -> Path:
-    """Locate the installed oil-cover skill directory without hardcoding a user.
+    """Locate the installed tta-cover skill directory without hardcoding a user.
 
     Prefer an explicit override, then the directory that owns this script. A
     project-local copy of the script falls back to installed Codex/Claude skills.
-    Override with OIL_COVER_SKILL_DIR if needed.
+    Override with TTA_COVER_SKILL_DIR if needed.
     """
-    override = os.environ.get("OIL_COVER_SKILL_DIR", "").strip()
+    override = os.environ.get("TTA_COVER_SKILL_DIR", "").strip()
     candidates = [Path(override)] if override else []
     script_skill_dir = Path(__file__).resolve().parent.parent
     if (script_skill_dir / "references" / "cover-rules.md").exists():
         candidates.append(script_skill_dir)
     candidates += [
-        Path.home() / ".codex" / "skills" / "oil-cover",
-        Path.home() / ".claude" / "skills" / "oil-cover",
+        Path.home() / ".codex" / "skills" / "tta-cover",
+        Path.home() / ".claude" / "skills" / "tta-cover",
     ]
     for candidate in candidates:
         if (candidate / "references" / "cover-rules.md").exists():
@@ -56,7 +56,7 @@ DEFAULT_ANALYSIS_MODEL = "google/gemini-3.5-flash"
 DEFAULT_IMAGE_MODEL = "openai/gpt-image-2"
 
 USER_CONFIG_FILE = Path(
-    os.environ.get("OIL_COVER_CONFIG", str(Path.home() / ".oil-cover" / "config.json"))
+    os.environ.get("TTA_COVER_CONFIG", str(Path.home() / ".tta-cover" / "config.json"))
 ).expanduser()
 
 
@@ -66,9 +66,9 @@ def load_user_config() -> dict[str, Any]:
     try:
         payload = json.loads(USER_CONFIG_FILE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"Invalid oil-cover user config: {USER_CONFIG_FILE}: {exc}") from exc
+        raise RuntimeError(f"Invalid tta-cover user config: {USER_CONFIG_FILE}: {exc}") from exc
     if not isinstance(payload, dict):
-        raise RuntimeError(f"oil-cover user config must be a JSON object: {USER_CONFIG_FILE}")
+        raise RuntimeError(f"tta-cover user config must be a JSON object: {USER_CONFIG_FILE}")
     return payload
 
 
@@ -78,7 +78,7 @@ configured_api_key_file = str(USER_CONFIG.get("api_key_file") or "").strip()
 DEFAULT_API_KEY_FILE = (
     Path(configured_api_key_file).expanduser()
     if configured_api_key_file
-    else Path.home() / ".config" / "oil-cover" / "zenmux_api_key"
+    else Path.home() / ".config" / "tta-cover" / "zenmux_api_key"
 )
 PRODUCT_LOGO_DIR = SKILL_DIR / "assets" / "product-logos"
 creator_portrait_config = USER_CONFIG.get("creator_portrait") or {}
@@ -156,7 +156,7 @@ def read_urlopen_json(request: urllib.request.Request, timeout: int, *, attempts
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate oil-cover images with Zenmux.")
+    parser = argparse.ArgumentParser(description="Generate tta-cover images with Zenmux.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--video", type=Path, help="Input video file.")
     source.add_argument(
@@ -199,7 +199,7 @@ def parse_args() -> argparse.Namespace:
         "--api-key-file",
         type=Path,
         default=DEFAULT_API_KEY_FILE,
-        help="Optional local file containing the Zenmux API key. Default: user config or ~/.config/oil-cover/zenmux_api_key.",
+        help="Optional local file containing the Zenmux API key. Default: user config or ~/.config/tta-cover/zenmux_api_key.",
     )
     parser.add_argument("--frame-count", type=int, default=8, help="How many candidate frames the local prefilter surfaces for the analysis model to choose from. More candidates give the model better frame choices but a larger payload.")
     parser.add_argument(
@@ -275,7 +275,7 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
 
-def slugify(value: str, fallback: str = "oil-cover") -> str:
+def slugify(value: str, fallback: str = "tta-cover") -> str:
     value = value.strip() or fallback
     value = re.sub(r"[^\w\-\u4e00-\u9fff]+", "-", value)
     value = re.sub(r"-+", "-", value).strip("-_")
@@ -818,7 +818,7 @@ def build_analysis_messages(
     )
     system_text = (
         f"You are an expert cover art director for {CREATOR_NAME}'s Xiaohongshu and Bilibili AI tool tutorial videos. "
-        "Use the supplied oil-cover skill rules as the design spec. "
+        "Use the supplied tta-cover skill rules as the design spec. "
         "Treat supplied screenshots as evidence sources, not as full images to copy. "
         "Before writing prompts, decide the one-glance subject: what result should be visible "
         "within 0.5 seconds in a phone feed. Make that subject the dominant visual evidence, "
@@ -887,7 +887,7 @@ def build_analysis_messages(
     )
     user_text = f"""
 Task:
-Create a complete external Zenmux workflow plan for an oil-cover style Xiaohongshu and Bilibili cover set.
+Create a complete external Zenmux workflow plan for an tta-cover style Xiaohongshu and Bilibili cover set.
 
 Known title (already distilled by the operator; treat as the final cover headline):
 {args.title or "None"}
@@ -1036,7 +1036,7 @@ def post_multipart(
     api_key: str,
     timeout: int,
 ) -> dict[str, Any]:
-    boundary = f"----oilcover-{uuid.uuid4().hex}"
+    boundary = f"----ttacover-{uuid.uuid4().hex}"
     body = bytearray()
 
     def add_line(value: str) -> None:
@@ -1449,7 +1449,7 @@ def prompt_sidecar_text(
     composite_text = json.dumps(portrait_composite, ensure_ascii=False, indent=2) if portrait_composite else "None"
     return f"""# Oil Cover Prompt Sidecar
 
-Use: Xiaohongshu and Bilibili oil-cover external Zenmux workflow
+Use: Xiaohongshu and Bilibili tta-cover external Zenmux workflow
 Aspect: {aspect_key}
 Size: {size}
 Selected frame: {selected.get("label", "")} {selected.get("path", "")}
@@ -1758,7 +1758,7 @@ def main() -> None:
     elif args.image:
         stem = slugify(args.title) if args.title.strip() else args.image[0].stem
     else:
-        stem = "oil-cover"
+        stem = "tta-cover"
 
     if args.output_root is not None:
         base_dir = args.output_root
@@ -1770,7 +1770,7 @@ def main() -> None:
         base_dir = Path.cwd()
     base_dir = base_dir.expanduser()
 
-    work_dir = base_dir / f"{stem}.oil-cover"
+    work_dir = base_dir / f"{stem}.tta-cover"
     work_dir.mkdir(parents=True, exist_ok=True)
 
     skill_rules = read_text(args.rules_file)

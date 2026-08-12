@@ -1,6 +1,6 @@
 # tta-cover · Agent 自主执行模式（SOP）
 
-这是 tta-cover 的**第二种执行轨道**。和默认的脚本模式不同，本模式**不用 `generate_oil_cover.py` 做选帧、分析或生图，也不需要外部 Gemini 和 ZenMux key**：由执行的 Agent 用自身多模态视觉直接选帧和分析，用自身的图像生成工具生成无人物底图；用户配置启用头像时，再调用项目脚本的本地头像合成入口。
+这是 tta-cover 的**第二种执行轨道**。和默认的脚本模式不同，本模式**不用 `generate_tta_cover.py` 做选帧、分析或生图，也不需要外部 Gemini 和 ZenMux key**：由执行的 Agent 用自身多模态视觉直接选帧和分析，用自身的图像生成工具生成无人物底图；用户配置启用头像时，再调用项目脚本的本地头像合成入口。
 
 ## 何时走这一轨
 
@@ -33,14 +33,14 @@ Claude Code 当前**没有**内置图像生成工具，第六步通常要在 Cod
 | 生图 | ZenMux `gpt-image-2`（images/edits） | Agent 自带 image gen 工具（图生图） |
 | 头像（可选） | 配置启用时由本地代码合成 | 调同一脚本的 `--composite-base` 入口 |
 | 质检返工 | 脚本自动质检重跑 | Agent 自查底图与合成结果，按需只重跑失败环节 |
-| 中间产物 | 视频旁 `<视频名>.oil-cover/` | 视频旁 `<视频名>.oil-cover/` |
+| 中间产物 | 视频旁 `<视频名>.tta-cover/` | 视频旁 `<视频名>.tta-cover/` |
 | 依赖 | Python + ffmpeg + ZenMux key | 仅 Agent 自身能力 |
 
 ## 产物目录约定
 
 - 不使用跨项目的全局 run 目录。
 - 视频、截图和所有持久 sidecar 必须聚合在同一视频目录。
-- 中间产物统一放在视频或截图旁的 `<视频名>.oil-cover/`：`frames/`、`analysis.md`、`cover_plan.md`、三份 prompt、三张无人物底图、头像合成记录和生成记录。
+- 中间产物统一放在视频或截图旁的 `<视频名>.tta-cover/`：`frames/`、`analysis.md`、`cover_plan.md`、三份 prompt、三张无人物底图、头像合成记录和生成记录。
 - 最终三张封面写在同一视频目录：`<视频名>_3x4.png`、`<视频名>_4x3.png`、`<视频名>_16x9.png`，不在其他位置保留重复副本。
 - 配置了 `video_library_root` 时，先按 `SKILL.md` 的路径规则把源视频无覆盖地归入 `<video_library_root>/<视频标题>/`。
 
@@ -51,7 +51,7 @@ Claude Code 当前**没有**内置图像生成工具，第六步通常要在 Cod
 ```bash
 VIDEO_DIR="<视频或截图所在目录>"
 VIDEO_STEM="<视频或截图文件名，不含扩展名>"
-RUN_DIR="$VIDEO_DIR/$VIDEO_STEM.oil-cover"
+RUN_DIR="$VIDEO_DIR/$VIDEO_STEM.tta-cover"
 mkdir -p "$RUN_DIR/frames"
 ```
 
@@ -103,19 +103,19 @@ mkdir -p "$RUN_DIR/frames"
 配置未启用头像或用户明确要求无人物时，跳过本步骤，把无人物底图作为最终封面。配置启用时，分别调用项目脚本的本地入口；这一步不读取 API key，也不调用 Gemini、ZenMux 或图片模型：
 
 ```bash
-python3 "$OIL_COVER_SCRIPT" \
+python3 "$TTA_COVER_SCRIPT" \
   --composite-base "$RUN_DIR/3x4.generated-base.png" \
   --composite-aspect 3x4 \
   --composite-output "$VIDEO_DIR/${VIDEO_STEM}_3x4.png" \
   > "$RUN_DIR/3x4.portrait-composite.json"
 
-python3 "$OIL_COVER_SCRIPT" \
+python3 "$TTA_COVER_SCRIPT" \
   --composite-base "$RUN_DIR/4x3.generated-base.png" \
   --composite-aspect 4x3 \
   --composite-output "$VIDEO_DIR/${VIDEO_STEM}_4x3.png" \
   > "$RUN_DIR/4x3.portrait-composite.json"
 
-python3 "$OIL_COVER_SCRIPT" \
+python3 "$TTA_COVER_SCRIPT" \
   --composite-base "$RUN_DIR/16x9.generated-base.png" \
   --composite-aspect 16x9 \
   --composite-output "$VIDEO_DIR/${VIDEO_STEM}_16x9.png" \
@@ -130,7 +130,7 @@ python3 "$OIL_COVER_SCRIPT" \
 
 ### 9. 收尾
 
-确认产物齐全：视频旁三张图，以及同目录 `<视频名>.oil-cover/` 里的 `analysis.md` / `cover_plan.md` / 三份 `.prompt.md` / 生成记录 / 无人物底图。
+确认产物齐全：视频旁三张图，以及同目录 `<视频名>.tta-cover/` 里的 `analysis.md` / `cover_plan.md` / 三份 `.prompt.md` / 生成记录 / 无人物底图。
 
 ## 不可违反（继承 SKILL.md，本模式同样适用）
 
@@ -147,7 +147,7 @@ python3 "$OIL_COVER_SCRIPT" \
 完成后说明：
 
 - 三张最终封面路径（视频旁）。
-- `<视频名>.oil-cover/` 路径（含 `analysis.md` / `cover_plan.md` / 三份 `.prompt.md`）。
+- `<视频名>.tta-cover/` 路径（含 `analysis.md` / `cover_plan.md` / 三份 `.prompt.md`）。
 - 使用的参考帧、Logo；配置启用头像时再说明头像素材，并明确头像未作为生图参考图上传。
 - 配置启用头像时说明头像合成记录路径。
 - 是否需要单独重跑 `3:4`、`4:3` 或 `16:9` 某一版。

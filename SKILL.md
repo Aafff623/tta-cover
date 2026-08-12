@@ -9,7 +9,7 @@ description: 生成小红书和 B 站 AI 工具实操视频封面，支持脚本
 
 ## 两种执行模式
 
-- **模式一 · 脚本模式（默认）**：把活儿交给 `generate_oil_cover.py`，由脚本用 ZenMux 上的 Gemini 选帧分析、调 `gpt-image-2` 生成无人物底图；用户配置启用创作者头像时，再用确定性代码把透明头像合成到右下角。需要 Python + ffmpeg + Pillow + ZenMux key。下面「默认入口」到「输出说明」描述的都是这一模式。
+- **模式一 · 脚本模式（默认）**：把活儿交给 `generate_tta_cover.py`，由脚本用 ZenMux 上的 Gemini 选帧分析、调 `gpt-image-2` 生成无人物底图；用户配置启用创作者头像时，再用确定性代码把透明头像合成到右下角。需要 Python + ffmpeg + Pillow + ZenMux key。下面「默认入口」到「输出说明」描述的都是这一模式。
 - **模式二 · Agent 自主执行**：不调外部 Gemini、不需要 ZenMux key，由执行的 Agent 自己读 SOP 完成选帧、分析和生图；用户配置启用头像时，再调用项目脚本的头像合成函数。完整流程见 `references/agent-native-flow.md`。
 
 ## 安装位置与用户配置
@@ -17,8 +17,8 @@ description: 生成小红书和 B 站 AI 工具实操视频封面，支持脚本
 不要假设用户名、Skill 安装目录、视频库、脚本、素材镜像或密钥位置。
 
 - `SKILL_DIR`：当前这份 `SKILL.md` 所在目录。
-- 用户配置：`${OIL_COVER_CONFIG:-$HOME/.oil-cover/config.json}`。它属于本机用户，不进入 Skill 仓库。
-- Skill 内脚本：`$SKILL_DIR/scripts/generate_oil_cover.py`。若安装包没有脚本，读取配置里的 `script_path`；两者都不存在时说明安装不完整，不要猜个人目录。
+- 用户配置：`${TTA_COVER_CONFIG:-$HOME/.tta-cover/config.json}`。它属于本机用户，不进入 Skill 仓库。
+- Skill 内脚本：`$SKILL_DIR/scripts/generate_tta_cover.py`。若安装包没有脚本，读取配置里的 `script_path`；两者都不存在时说明安装不完整，不要猜个人目录。
 - Skill 内资产：`$SKILL_DIR/assets/`。额外素材镜像仅从配置 `product_asset_mirror` 读取。
 - API key：优先使用 `ZENMUX_API_KEY`；备用文件仅从 `api_key_file` 配置或 `--api-key-file` 读取。不要把 key 或个人绝对路径写进 Skill 仓库。
 
@@ -28,7 +28,7 @@ description: 生成小红书和 B 站 AI 工具实操视频封面，支持脚本
 {
   "mode": "agent-native",
   "creator_name": "optional creator name",
-  "script_path": "/optional/path/to/generate_oil_cover.py",
+  "script_path": "/optional/path/to/generate_tta_cover.py",
   "video_library_root": "/optional/path/to/video-library",
   "product_asset_mirror": "/optional/path/to/shared-product-assets",
   "api_key_file": "/optional/path/to/zenmux-key",
@@ -50,7 +50,7 @@ description: 生成小红书和 B 站 AI 工具实操视频封面，支持脚本
 3. 未设置（第一次）→ 问用户一次默认想用哪种模式，说明这是一次性设置；拿到答案后更新用户配置，再按选择执行。保留文件里的其他配置键，不要整份覆盖：
 
    ```bash
-   mkdir -p "$(dirname "${OIL_COVER_CONFIG:-$HOME/.oil-cover/config.json}")"
+   mkdir -p "$(dirname "${TTA_COVER_CONFIG:-$HOME/.tta-cover/config.json}")"
    # 合并写入 {"mode":"agent-native"}，或设为 "script"
    ```
 
@@ -74,7 +74,7 @@ description: 生成小红书和 B 站 AI 工具实操视频封面，支持脚本
 默认运行：
 
 ```bash
-python3 "$OIL_COVER_SCRIPT" \
+python3 "$TTA_COVER_SCRIPT" \
   --video "<视频路径>" \
   --title "<提炼后的封面主标题>" \
   --subtitle "<纯文本字幕/文稿路径，有则必传>" \
@@ -84,7 +84,7 @@ python3 "$OIL_COVER_SCRIPT" \
 如果用户提供的是截图或已选关键帧：
 
 ```bash
-python3 "$OIL_COVER_SCRIPT" \
+python3 "$TTA_COVER_SCRIPT" \
   --image "<截图或关键帧路径>" \
   --logo "<可选 Logo 路径>" \
   --title "<标题或主题>" \
@@ -116,13 +116,13 @@ python3 "$OIL_COVER_SCRIPT" \
 
 ## 脚本职责
 
-- 脚本路径：优先 `$SKILL_DIR/scripts/generate_oil_cover.py`，否则使用用户配置 `script_path`
+- 脚本路径：优先 `$SKILL_DIR/scripts/generate_tta_cover.py`，否则使用用户配置 `script_path`
 - 默认分析模型：`google/gemini-3.5-flash`
 - 默认生图模型：`openai/gpt-image-2`
 - 默认规则文件：`references/cover-rules.md`
-- 默认输出位置：视频（或图片）所在目录。最终封面命名 `<视频名>_3x4.png`、`<视频名>_4x3.png`、`<视频名>_16x9.png`，直接落在影片旁边方便查找；分析、prompt、原始响应等中间产物收进 `<视频名>.oil-cover/` 子目录。传 `--output-root` 可改到别处。
+- 默认输出位置：视频（或图片）所在目录。最终封面命名 `<视频名>_3x4.png`、`<视频名>_4x3.png`、`<视频名>_16x9.png`，直接落在影片旁边方便查找；分析、prompt、原始响应等中间产物收进 `<视频名>.tta-cover/` 子目录。传 `--output-root` 可改到别处。
 
-脚本负责用 ffmpeg 本地扫描+评分预筛出若干高清候选帧（默认策略，无需调模型），把候选交给 Gemini 多模态分析、由它按语义选出最佳封面帧并生成封面方案和提示词、保存 sidecar、并行调用 Zenmux 图片 API、生成无人物底图。用户配置启用头像时，再用 Pillow 把透明头像按画幅参数合成到右下角；头像不会进入 Gemini 或图片 API 的参考图列表。底图保存在 `<视频名>.oil-cover/<画幅>.generated-base.png`，合成记录保存在 `portrait_composite.json`，最终封面写到影片目录。本地预筛的打分明细写在 `<视频名>.oil-cover/frame_selection_local.json`。
+脚本负责用 ffmpeg 本地扫描+评分预筛出若干高清候选帧（默认策略，无需调模型），把候选交给 Gemini 多模态分析、由它按语义选出最佳封面帧并生成封面方案和提示词、保存 sidecar、并行调用 Zenmux 图片 API、生成无人物底图。用户配置启用头像时，再用 Pillow 把透明头像按画幅参数合成到右下角；头像不会进入 Gemini 或图片 API 的参考图列表。底图保存在 `<视频名>.tta-cover/<画幅>.generated-base.png`，合成记录保存在 `portrait_composite.json`，最终封面写到影片目录。本地预筛的打分明细写在 `<视频名>.tta-cover/frame_selection_local.json`。
 
 ## 何时读取参考文件
 
