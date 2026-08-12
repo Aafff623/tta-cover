@@ -907,7 +907,7 @@ Deterministic creator portrait overlay plan (not a generation reference image):
 Subtitle/transcript/script excerpt:
 {subtitle_text or "None"}
 
-Oil-cover skill rules:
+tta-cover skill rules:
 {skill_rules}
 
 Output strict JSON with this schema:
@@ -1395,7 +1395,7 @@ def write_cover_plan(
     creator_portrait_overlay: dict[str, Any] | None,
 ) -> None:
     lines = [
-        "# Oil Cover Zenmux Test",
+        "# tta-cover Zenmux Test",
         "",
         "## Selected Frame",
         "",
@@ -1447,7 +1447,7 @@ def prompt_sidecar_text(
 ) -> str:
     selected = analysis.get("selected_frame", {})
     composite_text = json.dumps(portrait_composite, ensure_ascii=False, indent=2) if portrait_composite else "None"
-    return f"""# Oil Cover Prompt Sidecar
+    return f"""# tta-cover Prompt Sidecar
 
 Use: Xiaohongshu and Bilibili tta-cover external Zenmux workflow
 Aspect: {aspect_key}
